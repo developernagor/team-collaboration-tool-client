@@ -6,6 +6,8 @@ import PasswordGate from "./PasswordGate";
 
 export default function AddMemory({ onMemoryAdded }) {
   const [user, setUser] = useState(null);
+  const [editingMemory, setEditingMemory] = useState(null);
+const [editLoading, setEditLoading] = useState(false);
 
   const [specialMemories, setSpecialMemories] = useState([]);
     const [formData, setFormData] = useState({
@@ -115,6 +117,54 @@ useEffect(() => {
 
     setFile(selectedFile);
   };
+
+
+  const handleEditMemory = async (e) => {
+  e.preventDefault();
+
+  if (!editingMemory?._id) return;
+
+  try {
+    setEditLoading(true);
+
+    const updateData = {
+      title: editingMemory.title.trim(),
+      description: editingMemory.description.trim(),
+      memoryDate: editingMemory.memoryDate,
+    };
+
+    const res = await axios.put(
+      `https://team-collaboration-tool-server.vercel.app/memories/${editingMemory._id}`,
+      updateData
+    );
+
+    if (res.data.success) {
+      setSpecialMemories((prev) =>
+        prev.map((memory) =>
+          memory._id === editingMemory._id
+            ? {
+                ...memory,
+                ...updateData,
+              }
+            : memory
+        )
+      );
+
+      setEditingMemory(null);
+
+      alert("Memory updated successfully ❤️");
+    }
+  } catch (error) {
+    console.error("Error updating memory:", error);
+
+    alert(
+      error.response?.data?.message ||
+        "Failed to update memory"
+    );
+  } finally {
+    setEditLoading(false);
+  }
+};
 
   // =========================
   // SUBMIT
@@ -514,15 +564,27 @@ useEffect(() => {
 
                   <div className="flex justify-between items-start gap-3">
 
-                    <h3 className="text-xl font-bold text-gray-800">
-                      {memory.title}
-                    </h3>
+  <h3 className="text-xl font-bold text-gray-800">
+    {memory.title}
+  </h3>
 
-                    <span className="text-2xl">
-                      ❤️
-                    </span>
+  <div className="flex items-center gap-2">
 
-                  </div>
+    <button
+      type="button"
+      onClick={() => setEditingMemory({ ...memory })}
+      className="btn btn-sm btn-outline btn-primary"
+    >
+      ✏️ Edit
+    </button>
+
+    <span className="text-2xl">
+      ❤️
+    </span>
+
+  </div>
+
+</div>
 
                   {memory.description && (
                     <p className="text-gray-600 mt-3 leading-relaxed">
@@ -565,6 +627,149 @@ useEffect(() => {
         )}
 
       </div>
+
+      {editingMemory && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+    <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6">
+
+      <div className="flex items-center justify-between mb-5">
+
+        <div>
+          <h2 className="text-2xl font-bold">
+            ✏️ Edit Memory
+          </h2>
+
+          <p className="text-gray-500 text-sm mt-1">
+            Update your special memory
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setEditingMemory(null)}
+          className="btn btn-sm btn-circle btn-ghost"
+        >
+          ✕
+        </button>
+
+      </div>
+
+      <form
+        onSubmit={handleEditMemory}
+        className="space-y-4"
+      >
+
+        {/* TITLE */}
+        <div>
+          <label className="font-semibold block mb-1">
+            Memory Title
+          </label>
+
+          <input
+            type="text"
+            value={editingMemory.title || ""}
+            onChange={(e) =>
+              setEditingMemory((prev) => ({
+                ...prev,
+                title: e.target.value,
+              }))
+            }
+            className="input input-bordered w-full"
+            required
+          />
+        </div>
+
+        {/* DESCRIPTION */}
+        <div>
+          <label className="font-semibold block mb-1">
+            Description
+          </label>
+
+          <textarea
+            value={editingMemory.description || ""}
+            onChange={(e) =>
+              setEditingMemory((prev) => ({
+                ...prev,
+                description: e.target.value,
+              }))
+            }
+            className="textarea textarea-bordered w-full"
+            rows="4"
+          />
+        </div>
+
+        {/* DATE */}
+        <div>
+          <label className="font-semibold block mb-1">
+            Memory Date
+          </label>
+
+          <input
+            type="date"
+            value={editingMemory.memoryDate || ""}
+            onChange={(e) =>
+              setEditingMemory((prev) => ({
+                ...prev,
+                memoryDate: e.target.value,
+              }))
+            }
+            className="input input-bordered w-full"
+          />
+        </div>
+
+        {/* EXISTING IMAGE */}
+        {editingMemory.image && (
+          <div>
+            <label className="font-semibold block mb-2">
+              Current Photo
+            </label>
+
+            <img
+              src={editingMemory.image}
+              alt={editingMemory.title}
+              className="w-full h-48 object-cover rounded-xl"
+            />
+          </div>
+        )}
+
+        {/* BUTTONS */}
+        <div className="flex gap-3 pt-2">
+
+          <button
+            type="button"
+            onClick={() => setEditingMemory(null)}
+            className="btn btn-outline flex-1"
+            disabled={editLoading}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="btn btn-primary flex-1"
+            disabled={editLoading}
+          >
+            {editLoading ? (
+              <>
+                <span className="loading loading-spinner"></span>
+                Updating...
+              </>
+            ) : (
+              <>
+                💾 Update Memory
+              </>
+            )}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+)}
 
       {/* Special Date Section */}
       <div className="bg-white rounded-2xl shadow p-6">

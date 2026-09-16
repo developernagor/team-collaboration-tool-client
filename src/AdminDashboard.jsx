@@ -8,6 +8,22 @@ function AdminDashboard() {
     totalCollection: 0,
     monthlyCollection: 0,
   });
+  const [examSheetTotal, setExamSheetTotal] = useState({
+  examFee: 0,
+  sheetFee: 0,
+  total: 0,
+});
+  useEffect(() => {
+  axios
+    .get(
+      "https://team-collaboration-tool-server.vercel.app/exam-sheet-fee-total"
+    )
+    .then((res) => {
+      setExamSheetTotal(res.data);
+    })
+    .catch(console.error);
+}, []);
+
 const [recentStudents, setRecentStudents] =
   useState([]);
 
@@ -272,6 +288,22 @@ if (loading) {
         ৳ {stats.averagePayment?.toLocaleString()}
       </p>
     </div>
+
+    <div className="bg-purple-500 text-white p-6 rounded-xl shadow">
+  <h3 className="text-lg font-medium">
+    Exam + Sheet Fee
+  </h3>
+
+  <p className="text-3xl font-bold mt-2">
+    ৳ {Number(examSheetTotal.total || 0).toLocaleString()}
+  </p>
+
+  <div className="text-sm mt-2 opacity-90">
+    Exam: ৳ {Number(examSheetTotal.examFee || 0).toLocaleString()}
+    <br />
+    Sheet: ৳ {Number(examSheetTotal.sheetFee || 0).toLocaleString()}
+  </div>
+</div>
 
   </div>
 </div>
