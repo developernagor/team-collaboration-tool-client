@@ -8,6 +8,7 @@ export default function AddMemory({ onMemoryAdded }) {
   const [user, setUser] = useState(null);
   const [editingMemory, setEditingMemory] = useState(null);
 const [editLoading, setEditLoading] = useState(false);
+const [selectedMemoryDate, setSelectedMemoryDate] = useState("");
 
   const [specialMemories, setSpecialMemories] = useState([]);
     const [formData, setFormData] = useState({
@@ -330,6 +331,12 @@ useEffect(() => {
   }
 };
 
+const filteredMemories = selectedMemoryDate
+  ? specialMemories.filter(
+      (memory) => memory.memoryDate === selectedMemoryDate
+    )
+  : specialMemories;
+
   // =========================
   // LOADING
   // =========================
@@ -482,6 +489,34 @@ useEffect(() => {
         </form>
       </div>
 
+
+      <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-6">
+
+  <div className="flex-1">
+    <label className="font-semibold block mb-1">
+      📅 Filter by Date
+    </label>
+
+    <input
+      type="date"
+      value={selectedMemoryDate}
+      onChange={(e) => setSelectedMemoryDate(e.target.value)}
+      className="input input-bordered w-full"
+    />
+  </div>
+
+  {selectedMemoryDate && (
+    <button
+      type="button"
+      onClick={() => setSelectedMemoryDate("")}
+      className="btn btn-outline"
+    >
+      ✕ Clear Filter
+    </button>
+  )}
+
+</div>
+
       {/* =========================
           SPECIAL MEMORIES
       ========================= */}
@@ -505,7 +540,7 @@ useEffect(() => {
 
         </div>
 
-        {specialMemories.length === 0 ? (
+        {filteredMemories.length === 0 ? (
 
           <div className="text-center py-12">
 
@@ -527,7 +562,7 @@ useEffect(() => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-            {specialMemories.map((memory) => (
+            {filteredMemories.map((memory) => (
 
               <div
                 key={memory._id}
