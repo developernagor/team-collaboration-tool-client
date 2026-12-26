@@ -289,18 +289,56 @@ const monthlyRate =
     </div>
 
     <div>
+  <p className="text-sm text-gray-500 dark:text-gray-400">
+    School Name
+  </p>
+  <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+    {student.schoolName || "N/A"}
+  </h3>
+</div>
+
+<div>
+  <p className="text-sm text-gray-500 dark:text-gray-400">
+    Class
+  </p>
+  <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+    {student.className || "N/A"}
+  </h3>
+</div>
+
+<div>
+  <p className="text-sm text-gray-500 dark:text-gray-400">
+    Father's Name
+  </p>
+  <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+    {student.fatherName || "N/A"}
+  </h3>
+</div>
+
+<div>
+  <p className="text-sm text-gray-500 dark:text-gray-400">
+    Mother's Name
+  </p>
+  <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+    {student.motherName || "N/A"}
+  </h3>
+</div>
+
+<div>
+      <p className="text-sm text-gray-500">Roll</p>
+      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+        {student.studentRoll}
+      </h3>
+    </div>
+
+    <div>
       <p className="text-sm text-gray-500">Phone</p>
       <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
         {student.phone || "Not Added"}
       </h3>
     </div>
 
-    <div>
-      <p className="text-sm text-gray-500">Role</p>
-      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
-        {student.role}
-      </h3>
-    </div>
+    
 
     <div>
       <p className="text-sm text-gray-500">Gender</p>
@@ -329,6 +367,15 @@ const monthlyRate =
         {student.address || "N/A"}
       </h3>
     </div>
+
+    <div>
+      <p className="text-sm text-gray-500">Monthly Fee</p>
+      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+        {student.monthlySalary || "N/A"}
+      </h3>
+    </div>
+
+    
 
     <div>
   <p className="text-sm text-gray-500">Joining Date</p>

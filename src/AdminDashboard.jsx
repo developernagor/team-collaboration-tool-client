@@ -24,6 +24,57 @@ function AdminDashboard() {
     .catch(console.error);
 }, []);
 
+
+const currentYear = new Date().getFullYear();
+
+const [selectedYear, setSelectedYear] = useState(currentYear);
+
+const [financialStats, setFinancialStats] = useState({
+  year: currentYear,
+  totalPayments: 0,
+  totalCollection: 0,
+  examFee: 0,
+  sheetFee: 0,
+  grandTotal: 0,
+});
+
+const [financialLoading, setFinancialLoading] = useState(false);
+
+
+useEffect(() => {
+  setFinancialLoading(true);
+
+  axios
+    .get(
+      `https://team-collaboration-tool-server.vercel.app/financial-overview/${selectedYear}`
+    )
+    .then((res) => {
+      setFinancialStats(res.data);
+    })
+    .catch((error) => {
+      console.error("Financial overview error:", error);
+    })
+    .finally(() => {
+      setFinancialLoading(false);
+    });
+
+}, [selectedYear]);
+
+
+
+const [yearlyStats, setYearlyStats] = useState([]);
+
+useEffect(() => {
+  axios
+    .get(
+      "https://team-collaboration-tool-server.vercel.app/yearly-dashboard-stats"
+    )
+    .then((res) => {
+      setYearlyStats(res.data);
+    })
+    .catch(console.error);
+}, []);
+
 const [recentStudents, setRecentStudents] =
   useState([]);
 
@@ -241,72 +292,181 @@ if (loading) {
 
         </div>
 
+
 {/* Financial Overview */}
-      <div className="mt-8">
-  <h2 className="text-2xl font-bold mb-4">
-    Financial Overview
+
+<div className="mt-8">
+
+  <div className="flex flex-col md:flex-row justify-between items-center mb-5 gap-4">
+
+    <h2 className="text-2xl font-bold">
+      Financial Overview
+    </h2>
+
+    <div className="flex items-center gap-3">
+      <label className="font-semibold">
+        Select Year:
+      </label>
+
+      <select
+        className="select select-bordered select-primary"
+        value={selectedYear}
+        onChange={(e) =>
+          setSelectedYear(Number(e.target.value))
+        }
+      >
+        {Array.from(
+          { length: currentYear - 2020 + 1 },
+          (_, index) => currentYear - index
+        ).map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+    </div>
+
+  </div>
+
+  {financialLoading ? (
+    <div className="flex justify-center p-10">
+      <span className="loading loading-spinner loading-lg"></span>
+    </div>
+  ) : (
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      {/* Payment Collection */}
+      <div className="bg-green-500 text-white p-6 rounded-xl shadow">
+        <h3 className="text-lg font-medium">
+          Payment Collection ({selectedYear})
+        </h3>
+
+        <p className="text-3xl font-bold mt-3">
+          ৳ {Number(
+            financialStats.totalCollection
+          ).toLocaleString()}
+        </p>
+
+        <p className="text-sm mt-2">
+          {financialStats.totalPayments} Payments
+        </p>
+      </div>
+
+      {/* Exam Fee */}
+      <div className="bg-blue-500 text-white p-6 rounded-xl shadow">
+        <h3 className="text-lg font-medium">
+          Exam Fees ({selectedYear})
+        </h3>
+
+        <p className="text-3xl font-bold mt-3">
+          ৳ {Number(
+            financialStats.examFee
+          ).toLocaleString()}
+        </p>
+      </div>
+
+      {/* Sheet Fee */}
+      <div className="bg-purple-500 text-white p-6 rounded-xl shadow">
+        <h3 className="text-lg font-medium">
+          Sheet Fees ({selectedYear})
+        </h3>
+
+        <p className="text-3xl font-bold mt-3">
+          ৳ {Number(
+            financialStats.sheetFee
+          ).toLocaleString()}
+        </p>
+      </div>
+
+      {/* Grand Total */}
+      <div className="bg-orange-500 text-white p-6 rounded-xl shadow">
+        <h3 className="text-lg font-medium">
+          Total Collection ({selectedYear})
+        </h3>
+
+        <p className="text-3xl font-bold mt-3">
+          ৳ {Number(
+            financialStats.grandTotal
+          ).toLocaleString()}
+        </p>
+
+        <p className="text-sm mt-2">
+          All collections combined
+        </p>
+      </div>
+
+    </div>
+
+  )}
+
+</div>
+
+
+
+{/* Yearly Dashboard Overview */}
+
+<div className="mt-10">
+
+  <h2 className="text-2xl font-bold mb-5">
+    Yearly Dashboard Overview
   </h2>
 
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div className="overflow-x-auto bg-white rounded-xl shadow">
 
-    {/* Total Collection */}
-    <div className="bg-green-500 text-white p-6 rounded-xl shadow">
-      <h3 className="text-lg font-medium">
-        Total Collection
-      </h3>
-      <p className="text-3xl font-bold mt-2">
-        ৳ {stats.totalCollection?.toLocaleString()}
-      </p>
-    </div>
+    <table className="table">
 
-    {/* This Month Collection */}
-    <div className="bg-blue-500 text-white p-6 rounded-xl shadow">
-      <h3 className="text-lg font-medium">
-        This Month
-      </h3>
-      <p className="text-3xl font-bold mt-2">
-        ৳ {stats.monthlyCollection?.toLocaleString()}
-      </p>
-    </div>
+      <thead className="bg-gray-100">
+        <tr>
+          <th>Year</th>
+          <th>Total Students</th>
+          <th>Total Payments</th>
+          <th>Total Collection</th>
+        </tr>
+      </thead>
 
-    {/* Today's Collection */}
-    <div className="bg-purple-500 text-white p-6 rounded-xl shadow">
-      <h3 className="text-lg font-medium">
-        Today's Collection
-      </h3>
-      <p className="text-3xl font-bold mt-2">
-        ৳ {stats.todayCollection?.toLocaleString()}
-      </p>
-    </div>
+      <tbody>
 
-    {/* Average Payment */}
-    <div className="bg-orange-500 text-white p-6 rounded-xl shadow">
-      <h3 className="text-lg font-medium">
-        Average Payment
-      </h3>
-      <p className="text-3xl font-bold mt-2">
-        ৳ {stats.averagePayment?.toLocaleString()}
-      </p>
-    </div>
+        {yearlyStats.map((item) => (
 
-    <div className="bg-purple-500 text-white p-6 rounded-xl shadow">
-  <h3 className="text-lg font-medium">
-    Exam + Sheet Fee
-  </h3>
+          <tr key={item.year}>
 
-  <p className="text-3xl font-bold mt-2">
-    ৳ {Number(examSheetTotal.total || 0).toLocaleString()}
-  </p>
+            <td className="font-bold">
+              {item.year}
+            </td>
 
-  <div className="text-sm mt-2 opacity-90">
-    Exam: ৳ {Number(examSheetTotal.examFee || 0).toLocaleString()}
-    <br />
-    Sheet: ৳ {Number(examSheetTotal.sheetFee || 0).toLocaleString()}
-  </div>
-</div>
+            <td className="text-blue-600 font-bold">
+              {item.totalStudents}
+            </td>
+
+            <td className="text-purple-600 font-bold">
+              {item.totalPayments}
+            </td>
+
+            <td className="text-green-600 font-bold">
+              ৳ {Number(item.totalCollection).toLocaleString()}
+            </td>
+
+          </tr>
+
+        ))}
+
+        {yearlyStats.length === 0 && (
+          <tr>
+            <td colSpan="4" className="text-center">
+              No yearly data available
+            </td>
+          </tr>
+        )}
+
+      </tbody>
+
+    </table>
 
   </div>
+
 </div>
+
 
 {/* Recent Payments */}
 

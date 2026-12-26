@@ -193,6 +193,13 @@ else if (dbUser?.role === "student") {
     <>
       <Link to="/student-dashboard">Dashboard</Link>
       <Link to="/student-messages">Message</Link>
+     
+      <Link
+  to={`/my-exams/${dbUser.studentId}`}
+  className="flex items-center gap-3"
+>
+    My Exams
+</Link>
       <Link to="/search-result">Search Result</Link>
       
     </>

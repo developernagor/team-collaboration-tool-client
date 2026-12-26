@@ -31,6 +31,7 @@ import SearchResult from "./Exam/SearchResult";
 import UserManagement from "./Admin/UserManagement";
 import AdminRoute from "./Admin/AdminRoute";
 import AddMemory from "./components/AddMemory";
+import MyExams from "./pages/MyExams";
 
 
 function App() {
@@ -63,6 +64,22 @@ function App() {
             element={
               <StudentRoute>
                 <StudentDashboard />
+              </StudentRoute>
+            }
+          />
+          <Route
+            path="/my-exams"
+            element={
+              <StudentRoute>
+                <MyExams />
+              </StudentRoute>
+            }
+          />
+          <Route
+            path="/my-exams/:studentId"
+            element={
+              <StudentRoute>
+                <MyExams />
               </StudentRoute>
             }
           />

@@ -56,6 +56,7 @@ function AddStudent() {
         note: "",
         className: "",
         schoolName: "",
+        studentRoll:"",
         admissionDate: "",
         monthlySalary: "",
         salaryDate: "",
@@ -258,6 +259,14 @@ function AddStudent() {
                     name="className"
                     placeholder="Class"
                     value={formData.className}
+                    onChange={handleChange}
+                    className="input input-bordered w-full"
+                  />
+                  <input
+                    type="number"
+                    name="studentRoll"
+                    placeholder="Mehedi Educare Admission Roll"
+                    value={formData.studentRoll}
                     onChange={handleChange}
                     className="input input-bordered w-full"
                   />

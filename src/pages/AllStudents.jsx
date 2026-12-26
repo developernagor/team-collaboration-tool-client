@@ -6,6 +6,24 @@ function AllStudents() {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
 
+  const [selectedYear, setSelectedYear] = useState("all");
+
+  const availableYears = [
+  ...new Set(
+    students
+      .map((student) => {
+        if (!student.admissionDate) return null;
+
+        return new Date(
+          student.admissionDate
+        ).getFullYear();
+      })
+      .filter(Boolean)
+  ),
+].sort((a, b) => b - a);
+
+
+
   useEffect(() => {
     fetchStudents();
   }, []);
@@ -31,18 +49,23 @@ const inactiveStudents = students.filter(
   (student) => student.status === "inactive"
 );
 
- const filteredStudents = students.filter((student) => {
+const filteredStudents = students.filter((student) => {
   const keyword = search.toLowerCase();
 
-  return (
-    student.studentName
-      ?.toLowerCase()
-      .includes(keyword) ||
+  const matchesSearch =
+    student.studentName?.toLowerCase().includes(keyword) ||
     student.phone?.includes(keyword) ||
-    student.className
-      ?.toLowerCase()
-      .includes(keyword)
-  );
+    student.className?.toLowerCase().includes(keyword);
+
+  const admissionYear = student.admissionDate
+    ? new Date(student.admissionDate).getFullYear().toString()
+    : "";
+
+  const matchesYear =
+    selectedYear === "all" ||
+    admissionYear === selectedYear;
+
+  return matchesSearch && matchesYear;
 });
 
   const toggleStatus = async (student) => {
@@ -175,6 +198,81 @@ const deleteStudent = async (id) => {
 
           </div>
         </div>
+
+        {/* Year Filter */}
+<div className="card bg-white shadow-xl mb-8">
+  <div className="card-body">
+
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+      <div>
+        <h2 className="text-xl font-bold">
+          📅 Filter Students By Year
+        </h2>
+
+        <p className="text-gray-500 text-sm">
+          Select an admission year to view students.
+        </p>
+      </div>
+
+      <select
+        className="select select-bordered w-full md:w-64"
+        value={selectedYear}
+        onChange={(e) => setSelectedYear(e.target.value)}
+      >
+        <option value="all">All Years</option>
+
+        {availableYears.map((year) => (
+          <option key={year} value={year.toString()}>
+            {year}
+          </option>
+        ))}
+      </select>
+
+    </div>
+
+  </div>
+</div>
+
+<div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+  <div className="card bg-white shadow-xl">
+    <div className="card-body text-center">
+      <h2 className="font-semibold">Total Students</h2>
+      <p className="text-4xl font-bold text-primary">
+        {filteredStudents.length}
+      </p>
+    </div>
+  </div>
+
+  <div className="card bg-white shadow-xl">
+    <div className="card-body text-center">
+      <h2 className="font-semibold">Active Students</h2>
+      <p className="text-4xl font-bold text-success">
+        {filteredStudents.filter(s => s.status === "active").length}
+      </p>
+    </div>
+  </div>
+
+  <div className="card bg-white shadow-xl">
+    <div className="card-body text-center">
+      <h2 className="font-semibold">Inactive Students</h2>
+      <p className="text-4xl font-bold text-error">
+        {filteredStudents.filter(s => s.status === "inactive").length}
+      </p>
+    </div>
+  </div>
+
+  <div className="card bg-white shadow-xl">
+    <div className="card-body text-center">
+      <h2 className="font-semibold">Selected Year</h2>
+      <p className="text-4xl font-bold text-secondary">
+        {selectedYear === "all" ? "All" : selectedYear}
+      </p>
+    </div>
+  </div>
+
+</div>
 
         {/* Desktop Table */}
         <div className="hidden lg:block card bg-white shadow-2xl">

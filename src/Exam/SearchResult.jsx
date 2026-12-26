@@ -19,6 +19,7 @@ export default function SearchResult() {
   });
 
   const [result, setResult] = useState(null);
+  console.log(result)
 
   const [loading, setLoading] = useState(false);
 
@@ -94,47 +95,48 @@ export default function SearchResult() {
   };
 
   const handleSearch = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    setError("");
-    setResult(null);
+  setError("");
+  setResult(null);
 
-    if (Number(form.captcha) !== num1 + num2) {
-      setError("Invalid Captcha");
+  if (Number(form.captcha) !== num1 + num2) {
+    setError("Invalid Captcha");
+    refreshCaptcha();
+    return;
+  }
 
-      refreshCaptcha();
+  try {
+    setLoading(true);
 
-      return;
-    }
+    const res = await axios.get(`${SERVER}/search-result`, {
+      params: {
+        examId: form.examId,
+        className: form.className,
+        studentId: form.studentId,
+        studentRoll: form.studentRoll,
+        registration: form.registration,
+        year: form.year,
+      },
+    });
 
-    try {
-      setLoading(true);
+    setResult(res.data);
+    refreshCaptcha();
 
-      const res = await axios.get(
-        `${SERVER}/search-result`,
-        {
-          params: {
-            examId: form.examId,
-            className: form.className,
-          
-            studentRoll: form.studentRoll,
-            registration: form.registration,
-            year: form.year,
-          },
-        }
-      );
+  } catch (err) {
+    console.error("Search Result Error:", err.response?.status);
+    console.error("Backend Response:", err.response?.data);
 
-      setResult(res.data);
+    setError(
+      err.response?.data?.message || "No Result Found"
+    );
 
-      refreshCaptcha();
-    } catch (err) {
-      setError("No Result Found");
+    refreshCaptcha();
 
-      refreshCaptcha();
-    } finally {
-      setLoading(false);
-    }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
     return (
     <div className="min-h-screen bg-slate-100 py-10">
@@ -248,23 +250,23 @@ export default function SearchResult() {
               </select>
             </div>
 
-            {/* Student ID */}
+            {/* Student ID / Roll */}
 
-            <div>
-              <label className="font-semibold block mb-2">
-                Student ID / Roll
-              </label>
+<div>
+  <label className="font-semibold block mb-2">
+    Student ID / Roll
+  </label>
 
-              <input
-                type="text"
-                name="studentRoll"
-                value={form.studentRoll}
-                onChange={handleChange}
-                placeholder="Enter Roll"
-                className="input input-bordered w-full"
-                required
-              />
-            </div>
+  <input
+    type="text"
+    name="studentRoll"
+    value={form.studentRoll}
+    onChange={handleChange}
+    placeholder="Enter Student ID or Roll"
+    className="input input-bordered w-full"
+    required
+  />
+</div>
 
             {/* Registration */}
 
@@ -411,6 +413,10 @@ export default function SearchResult() {
                           <td className="font-bold">Student ID</td>
                           <td>{result.studentId}</td>
                         </tr>
+                        <tr>
+                          <td className="font-bold">Student Roll</td>
+                          <td>{result.studentRoll}</td>
+                        </tr>
 
                         <tr>
                           <td className="font-bold">Class</td>
@@ -460,19 +466,28 @@ export default function SearchResult() {
                   </p>
                 </div>
 
-                <div className="bg-info text-info-content rounded-lg p-5 text-center">
-                  <h3 className="text-lg font-semibold">Total Marks</h3>
-                  <p className="text-3xl font-bold">
-                    {result.totalMarks}
-                  </p>
-                </div>
+                
+<div className="bg-info text-info-content rounded-lg p-5 text-center">
+  <h3 className="text-lg font-semibold">
+    Total Marks
+  </h3>
+
+  <p className="text-3xl font-bold">
+    {result.total}
+  </p>
+
+  <p className="text-sm mt-2 opacity-90">
+    Out of {result.totalPossibleMarks}
+  </p>
+</div>
+
 
                 <div className="bg-warning rounded-lg p-5 text-center">
                   <h3 className="text-lg font-semibold">
                     Percentage
                   </h3>
                   <p className="text-3xl font-bold">
-                    {result.percentage}%
+                    {result.average}%
                   </p>
                 </div>
 
@@ -485,39 +500,32 @@ export default function SearchResult() {
                 <table className="table table-zebra">
 
                   <thead className="bg-green-700 text-white">
-
-                    <tr>
-                      <th>#</th>
-                      <th>Subject</th>
-                      <th>Marks</th>
-                      <th>Grade</th>
-                      <th>GPA</th>
-                    </tr>
-
-                  </thead>
+  <tr>
+    <th>#</th>
+    <th>Subject</th>
+    <th>Obtained Marks</th>
+    <th>Highest Marks</th>
+    <th>Total Marks</th>
+    <th>Grade</th>
+    <th>GPA</th>
+  </tr>
+</thead>
 
                   <tbody>
-
-                    {result.subjects?.map((subject, index) => (
-
-                      <tr key={index}>
-
-                        <td>{index + 1}</td>
-
-                        <td>{subject.subject}</td>
-
-                        <td>{subject.marks}</td>
-
-                        <td>{subject.grade}</td>
-
-                        <td>{subject.gpa}</td>
-
-                      </tr>
-
-                    ))}
-
-                  </tbody>
-
+  {result.subjects?.map((subject, index) => (
+    <tr key={index}>
+      <td>{index + 1}</td>
+      <td>{subject.subject}</td>
+      <td>{subject.marks}</td>
+      <td className="font-semibold text-green-600">
+        {subject.highestMarks}
+      </td>
+      <td>{subject.totalMarks}</td>
+      <td>{subject.grade}</td>
+      <td>{subject.gpa}</td>
+    </tr>
+  ))}
+</tbody>
                 </table>
 
               </div>
